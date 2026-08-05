@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
 <!-- Google Analytics -->
-  <!-- Testing -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CP7H4RMDGR"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -967,12 +966,98 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 /* ═══════════════ ABOUT ═══════════════ */
 #about { background:var(--bg); }
 
-/* ── Bento Grid ── */
+/* ── Photo banner — black & white by default; hover peeks color through the cursor; tap/click fully chips into color ── */
+.about-photo-banner {
+  position:relative; overflow:hidden; isolation:isolate;
+  height:clamp(480px,54vw,720px);
+  border-radius:24px; border:1px solid var(--border);
+  box-shadow:0 24px 60px rgba(0,0,0,0.28);
+  margin-top:56px; cursor:pointer;
+  --mx:50%; --my:50%; --peek-rad:0px;
+}
+.ab-photo-stage { position:absolute; inset:0; }
+.ab-photo-reveal {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center 20%; display:block;
+  filter:saturate(1.15) brightness(1.02) contrast(1.05);
+}
+/* B&W layer sits on top of the color photo — a hole follows the cursor to peek color through it */
+.ab-bw-layer {
+  position:absolute; inset:0; z-index:1;
+  -webkit-mask-image:radial-gradient(circle var(--peek-rad) at var(--mx) var(--my), transparent 0%, transparent 60%, #000 100%);
+  mask-image:radial-gradient(circle var(--peek-rad) at var(--mx) var(--my), transparent 0%, transparent 60%, #000 100%);
+}
+.about-photo-banner.glowing { --peek-rad:300px; }
+@media(hover:none){ .about-photo-banner.glowing { --peek-rad:0px; } }
+/* Tile mosaic — each tile shows its own slice of the same photo, desaturated; tap/click chips them away */
+.ab-tile-grid {
+  position:absolute; inset:0;
+  display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:repeat(7,1fr);
+}
+.ab-tile {
+  background-repeat:no-repeat;
+  filter:grayscale(1) brightness(0.95) contrast(1.08);
+  transition:opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1);
+  will-change:opacity,transform;
+}
+.about-photo-banner.revealed .ab-tile { opacity:0; transform:scale(0.35) rotate(4deg); }
+@media(prefers-reduced-motion:reduce){ .ab-tile { transition:opacity .3s ease; } .about-photo-banner.revealed .ab-tile { transform:none; } }
+
+/* Readability scrim so the name/social chips stay legible over any part of the photo */
+.ab-photo-scrim {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background:
+    linear-gradient(90deg, rgba(6,5,4,0.5) 0%, transparent 30%),
+    linear-gradient(180deg, rgba(6,5,4,0.85) 0%, transparent 16%, transparent 62%, rgba(6,5,4,0.9) 100%);
+}
+
+/* Minimal identity chip, bottom-left of the banner */
+.ab-banner-id {
+  position:absolute; z-index:2; left:clamp(20px,4vw,44px); bottom:clamp(20px,4vw,40px);
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+}
+.ab-role-badge {
+  display:inline-flex; align-items:center; gap:7px;
+  background:rgba(20,16,12,0.55); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.16);
+  color:#ffcaa1; border-radius:100px; padding:6px 14px;
+  font-size:0.78rem; font-weight:600;
+}
+.ab-banner-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; color:#fff; line-height:1; font-size:clamp(1.8rem,4vw,3rem); letter-spacing:-1px; text-shadow:0 4px 24px rgba(0,0,0,0.45); }
+.ab-banner-name span { font-weight:500; color:rgba(255,255,255,0.7); }
+.ab-banner-meta { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.ab-ploc {
+  font-family:'JetBrains Mono',monospace; font-size:0.75rem;
+  color:rgba(255,255,255,0.75);
+}
+.ab-status-chip {
+  display:flex; align-items:center; gap:7px;
+  background:rgba(20,16,12,0.55); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(34,197,94,0.4);
+  border-radius:100px; padding:5px 13px;
+  font-size:0.73rem; color:#5eeaa0;
+}
+/* Socials, top-right of the banner */
+.ab-banner-soc { position:absolute; z-index:2; right:clamp(20px,4vw,44px); top:clamp(20px,4vw,40px); display:flex; gap:9px; }
+.ab-soc {
+  width:40px; height:40px; border-radius:12px;
+  background:rgba(20,16,12,0.5); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.16);
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,0.85); font-size:0.9rem; transition:all 0.3s;
+}
+.ab-soc:hover { background:rgba(255,107,53,0.3); color:#fff; border-color:rgba(255,154,60,0.6); }
+@media(max-width:640px){
+  .ab-banner-soc { display:none; }
+  .about-photo-banner { height:clamp(320px,120vw,460px); }
+}
+
+/* ── Bento Grid — solid cards, sits below the banner ── */
 .about-bento {
   display:grid;
-  grid-template-columns:320px repeat(3,1fr);
-  grid-template-rows:auto auto auto;
-  gap:16px; margin-top:60px;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:auto auto;
+  gap:16px; margin-top:16px;
 }
 .ab-card {
   background:var(--bg2); border:1px solid var(--border);
@@ -981,63 +1066,14 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 }
 .ab-card:hover { border-color:var(--border2); }
 
-/* Profile card — spans 3 rows, fills height via flex */
-.ab-profile {
-  grid-row:1 / 4; grid-column:1;
-  display:flex; flex-direction:column; align-items:center; text-align:center;
-  padding:32px 24px 24px; position:relative; overflow:hidden;
-}
-.ab-profile::before {
-  content:''; position:absolute; top:-60px; right:-60px;
-  width:200px; height:200px; border-radius:50%;
-  background:radial-gradient(circle,rgba(255,107,53,0.09),transparent 70%);
-  pointer-events:none;
-}
-.ab-photo-ring {
-  width:130px; height:130px; border-radius:50%;
-  padding:3px; background:var(--og); margin-bottom:18px; flex-shrink:0;
-}
-.ab-photo-ring img {
-  width:100%; height:100%; border-radius:50%;
-  object-fit:cover; object-position:top; display:block; background:var(--bg3);
-}
-.ab-pname { font-family:'Plus Jakarta Sans',sans-serif; font-size:1.5rem; font-weight:800; color:var(--ink); line-height:1.1; }
-.ab-plast { font-family:'Plus Jakarta Sans',sans-serif; font-size:1rem; font-weight:500; color:var(--ink2); margin-bottom:14px; }
-.ab-role-badge {
-  display:inline-flex; align-items:center; gap:7px;
-  background:rgba(255,107,53,0.1); border:1px solid rgba(255,107,53,0.2);
-  color:var(--o); border-radius:100px; padding:6px 14px;
-  font-size:0.78rem; font-weight:600; margin-bottom:10px;
-}
-.ab-ploc {
-  font-family:'JetBrains Mono',monospace; font-size:0.72rem;
-  color:var(--ink3); margin-bottom:16px;
-}
-.ab-status-chip {
-  display:flex; align-items:center; gap:7px;
-  background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2);
-  border-radius:100px; padding:5px 13px;
-  font-size:0.73rem; color:#22c55e; margin-bottom:20px;
-}
-.ab-social-row { display:flex; gap:9px; justify-content:center; }
-.ab-soc {
-  width:38px; height:38px; border-radius:11px;
-  background:var(--bg3); border:1px solid var(--border2);
-  display:flex; align-items:center; justify-content:center;
-  color:var(--ink2); font-size:0.9rem; transition:all 0.3s;
-}
-.ab-soc:hover { background:rgba(255,107,53,0.14); color:var(--o); border-color:rgba(255,107,53,0.3); }
-/* Core expertise pushed to bottom of profile card */
-.ab-expertise {
-  margin-top:auto; padding-top:20px;
-  border-top:1px solid var(--border); width:100%;
-}
+/* Core expertise strip */
+.ab-expertise-card { grid-column:1/4; display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:20px 26px; }
 .ab-exp-label {
   font-family:'JetBrains Mono',monospace; font-size:0.62rem;
   color:var(--ink3); text-transform:uppercase; letter-spacing:2.5px;
-  text-align:center; margin-bottom:13px;
+  flex-shrink:0;
 }
-.ab-exp-pills { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
+.ab-exp-pills { display:flex; flex-wrap:wrap; gap:7px; }
 .ab-exp-pill {
   display:inline-flex; align-items:center; gap:5px;
   padding:5px 11px; border-radius:100px;
@@ -1079,7 +1115,7 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 }
 
 /* Bio card */
-.ab-bio { grid-column:2/5; display:flex; flex-direction:column; gap:14px; padding:26px 30px; }
+.ab-bio { grid-column:1/4; display:flex; flex-direction:column; gap:14px; padding:26px 30px; }
 .ab-bio-quote {
   font-family:'Plus Jakarta Sans',sans-serif;
   font-size:clamp(0.96rem,1.7vw,1.12rem); font-weight:700; font-style:italic;
@@ -1091,7 +1127,7 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 .ab-bio-links { display:flex; gap:10px; flex-wrap:wrap; padding-top:4px; }
 
 /* Education card — bottom row spans 2 cols */
-.ab-edu-card { grid-column:2/4; padding:24px 26px; display:flex; flex-direction:column; justify-content:center; }
+.ab-edu-card { grid-column:1/3; padding:24px 26px; display:flex; flex-direction:column; justify-content:center; }
 .ab-sub-label {
   font-family:'JetBrains Mono',monospace; font-size:0.65rem;
   color:var(--o); text-transform:uppercase; letter-spacing:2px;
@@ -1103,7 +1139,7 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 .ab-edu-school { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink3); }
 /* CTA card — bottom right */
 .ab-cta-card {
-  grid-column:4; padding:24px;
+  grid-column:3; padding:24px;
   display:flex; flex-direction:column; justify-content:space-between;
   position:relative; overflow:hidden;
 }
@@ -1130,18 +1166,13 @@ section:not(#hero):not(#divider-section) { padding:130px 6%; }
 /* Responsive */
 @media(max-width:960px){
   .about-bento { grid-template-columns:1fr 1fr; gap:12px; }
-  .ab-profile { grid-row:auto; grid-column:1/3; flex-direction:row; align-items:flex-start; text-align:left; gap:24px; }
-  .ab-photo-ring { flex-shrink:0; }
-  .ab-social-row,.ab-status-chip,.ab-role-badge { justify-content:flex-start; }
-  .ab-expertise { margin-top:20px; }
-  .ab-exp-pills { justify-content:flex-start; }
+  .ab-expertise-card { grid-column:1/3; }
   .ab-bio,.ab-edu-card { grid-column:1/3; }
   .ab-cta-card { grid-column:1/3; }
 }
 @media(max-width:600px){
   .about-bento { grid-template-columns:1fr; }
-  .ab-profile { flex-direction:column; align-items:center; text-align:center; grid-column:1; }
-  .ab-social-row,.ab-status-chip,.ab-exp-pills { justify-content:center; }
+  .ab-expertise-card { grid-column:1; flex-direction:column; align-items:flex-start; }
   .ab-stat,.ab-bio,.ab-edu-card,.ab-cta-card { grid-column:1; }
 }
 .about-img-frame {
@@ -2474,7 +2505,6 @@ html.light-mode #term-btn .tk kbd{background:rgba(0,0,0,0.06);border-color:rgba(
 /* About section */
 html.light-mode .ab-card{background:var(--bg2);border-color:var(--border);}
 html.light-mode .ab-exp-pill{background:rgba(0,0,0,0.03);border-color:var(--border2);}
-html.light-mode .ab-soc{background:var(--bg3);border-color:var(--border2);}
 html.light-mode .ab-cta-handle{background:var(--bg3);border-color:var(--border2);}
 html.light-mode .ab-ring-inner{background:var(--bg2);}
 html.light-mode .ab-ring-track{background:conic-gradient(from -90deg, #ff6b35 0%, #ff9a3c var(--arc,72%), rgba(0,0,0,0.09) var(--arc,72%));}
@@ -2757,58 +2787,67 @@ html:not(.light-mode) #cmd-shortcut-btn:not(:hover){
     <div class="eyebrow rv">Get to Know Me</div>
     <h2 class="sec-title rv">Where <span class="gr">Precision</span> Meets <span class="gr">Scale.</span></h2>
     <p class="sec-sub rv">Full Stack Engineer at Equinix — building the infrastructure that keeps global networks connected.</p>
+
+    <!-- Photo banner — B&W by default; hover peeks color through the cursor; click/tap chips fully into color -->
+    <div class="about-photo-banner rv" id="aboutPhotoBanner">
+      <div class="ab-photo-stage">
+        <img class="ab-photo-reveal" src="gibili.png" alt="Ravi Varma" loading="lazy">
+        <div class="ab-bw-layer">
+          <div class="ab-tile-grid" id="abTileGrid" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ab-photo-scrim"></div>
+      <div class="ab-banner-soc">
+        <a href="mailto:rvgottumukkala98@gmail.com" class="ab-soc"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.linkedin.com/in/ravi-varma-g/" target="_blank" class="ab-soc"><i class="fab fa-linkedin"></i></a>
+        <a href="#" class="ab-soc"><i class="fab fa-github"></i></a>
+        <a href="tel:+16674648539" class="ab-soc"><i class="fas fa-phone"></i></a>
+      </div>
+      <div class="ab-banner-id">
+        <div class="ab-role-badge"><i class="fas fa-code"></i> Full Stack Engineer</div>
+        <div class="ab-banner-name">Ravi Varma <span>Gottumukkala</span></div>
+        <div class="ab-banner-meta">
+          <div class="ab-ploc"><i class="fas fa-map-marker-alt"></i> &nbsp;San Jose, California</div>
+          <div class="ab-status-chip"><span class="chip-dot"></span><span>Open to opportunities</span></div>
+        </div>
+      </div>
+    </div>
+
     <div class="about-bento">
 
-      <!-- Profile card -->
-      <div class="ab-card ab-profile rv">
-        <div class="ab-photo-ring">
-          <img src="pro_image1.jpeg" alt="Ravi Varma" onerror="this.parentElement.style.background='var(--bg3)'">
-        </div>
-        <div class="ab-pname">Ravi Varma</div>
-        <div class="ab-plast">Gottumukkala</div>
-        <div class="ab-role-badge"><i class="fas fa-code"></i> Full Stack Engineer</div>
-        <div class="ab-ploc"><i class="fas fa-map-marker-alt"></i> &nbsp;San Jose, California</div>
-        <div class="ab-status-chip"><span class="chip-dot"></span><span>Open to opportunities</span></div>
-        <div class="ab-social-row">
-          <a href="mailto:rvgottumukkala98@gmail.com" class="ab-soc"><i class="fas fa-envelope"></i></a>
-          <a href="https://www.linkedin.com/in/ravi-varma-g/" target="_blank" class="ab-soc"><i class="fab fa-linkedin"></i></a>
-          <a href="#" class="ab-soc"><i class="fab fa-github"></i></a>
-          <a href="tel:+16674648539" class="ab-soc"><i class="fas fa-phone"></i></a>
-        </div>
-        <!-- Core expertise pushed to bottom -->
-        <div class="ab-expertise">
-          <div class="ab-exp-label">Core Expertise</div>
-          <div class="ab-exp-pills">
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="">Java</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="">Spring Boot</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="">React</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="">Python</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="">AWS</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="">Docker</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachekafka/apachekafka-original.svg" alt="">Kafka</span>
-            <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg" alt="">K8s</span>
-          </div>
+      <!-- Core expertise strip -->
+      <div class="ab-card ab-expertise-card rv" style="--d:.06s">
+        <div class="ab-exp-label">Core Expertise</div>
+        <div class="ab-exp-pills">
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="">Java</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="">Spring Boot</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="">React</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="">Python</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="">AWS</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="">Docker</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachekafka/apachekafka-original.svg" alt="">Kafka</span>
+          <span class="ab-exp-pill"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg" alt="">K8s</span>
         </div>
       </div>
 
       <!-- Stat: Years -->
-      <div class="ab-card ab-stat rv" style="--d:.08s">
+      <div class="ab-card ab-stat rv" style="--d:.1s">
         <div class="ab-ring-wrap"><div class="ab-ring-track" style="--arc:78%"></div><div class="ab-ring-inner"><i class="ab-ring-icon fas fa-briefcase"></i><div class="ab-ring-num">5+</div></div></div>
         <div class="ab-stat-lbl">Years Building</div>
       </div>
       <!-- Stat: Companies -->
-      <div class="ab-card ab-stat rv" style="--d:.14s">
+      <div class="ab-card ab-stat rv" style="--d:.16s">
         <div class="ab-ring-wrap"><div class="ab-ring-track" style="--arc:65%"></div><div class="ab-ring-inner"><i class="ab-ring-icon fas fa-building"></i><div class="ab-ring-num">4</div></div></div>
         <div class="ab-stat-lbl">Companies</div>
       </div>
       <!-- Stat: Certs -->
-      <div class="ab-card ab-stat rv" style="--d:.2s">
+      <div class="ab-card ab-stat rv" style="--d:.22s">
         <div class="ab-ring-wrap"><div class="ab-ring-track" style="--arc:88%"></div><div class="ab-ring-inner"><i class="ab-ring-icon fab fa-aws"></i><div class="ab-ring-num">2×</div></div></div>
         <div class="ab-stat-lbl">AWS Certified</div>
       </div>
 
       <!-- Bio card -->
-      <div class="ab-card ab-bio rv" style="--d:.12s">
+      <div class="ab-card ab-bio rv" style="--d:.14s">
         <div class="ab-bio-quote">"Engineer by craft, builder at heart — from schema design to deployed UI."</div>
         <p class="ab-bio-text">Currently building <strong>global network provisioning systems</strong> at Equinix. Five years across TCS, UMBC, and now Equinix — Java, Spring Boot, Kafka, Redis, and React. I care about systems that stay up, code that's maintainable six months later, and interfaces that feel effortless.</p>
         <div class="ab-bio-links">
@@ -2817,8 +2856,8 @@ html:not(.light-mode) #cmd-shortcut-btn:not(:hover){
         </div>
       </div>
 
-      <!-- Education card — spans 2 cols -->
-      <div class="ab-card ab-edu-card rv" style="--d:.22s">
+      <!-- Education card -->
+      <div class="ab-card ab-edu-card rv" style="--d:.24s">
         <div class="ab-sub-label"><i class="fas fa-graduation-cap"></i> Education</div>
         <div class="ab-edu-item">
           <div class="ab-edu-deg">MS Computer Science</div>
@@ -2830,8 +2869,8 @@ html:not(.light-mode) #cmd-shortcut-btn:not(:hover){
         </div>
       </div>
 
-      <!-- CTA card — col 4 -->
-      <div class="ab-card ab-cta-card rv" style="--d:.28s">
+      <!-- CTA card -->
+      <div class="ab-card ab-cta-card rv" style="--d:.3s">
         <div class="ab-cta-dots"><span></span><span></span><span></span></div>
         <div class="ab-cta-title">Let's Build Together</div>
         <div class="ab-cta-sub">Ready to ship something great? Let's talk.</div>
@@ -3109,13 +3148,6 @@ html:not(.light-mode) #cmd-shortcut-btn:not(:hover){
 <!-- Copy toast -->
 <div id="copy-toast" class="copy-toast">Email copied!</div>
 
-<!-- Windows XP startup sound -->
-<audio id="xp-startup" preload="auto" crossorigin="anonymous">
-  <source src="https://archive.org/download/MicrosoftWindowsXPStartupSound/Microsoft%20Windows%20XP%20Startup%20Sound.mp3" type="audio/mpeg">
-  <source src="https://upload.wikimedia.org/wikipedia/commons/5/51/Windows_XP_startup.ogg" type="audio/ogg">
-</audio>
-
-
 
 <!-- Terminal -->
 <div id="term-backdrop" onclick="toggleTerm()"></div>
@@ -3390,7 +3422,6 @@ window.enterSite = function(){
   _dismissLoader(true);   // true = play sound
 };
 function _dismissLoader(withSound){
-  if(withSound) _playXPSound();   // play first — it's the click gesture context
   document.getElementById('loader').classList.add('out');
   /* Unlock scroll & kick off hero reveal animations after loader fades (1.1s) */
   setTimeout(function(){
@@ -3461,15 +3492,6 @@ try{
   _AC.resume();
 }catch(e){}
 function _getAC(){ return _AC; }
-
-/* ── Windows XP startup — always called from a real click, so just plays ── */
-function _playXPSound(){
-  var audio=document.getElementById('xp-startup');
-  if(!audio) return;
-  audio.currentTime=0;
-  audio.volume=0.75;
-  audio.play().catch(function(){});   // silent catch — extremely rare
-}
 
 /* ═══════════ LOADER HUD + STATUS PILL SEQUENCE ═══════════ */
 (function(){
@@ -4050,6 +4072,89 @@ window.copyEmail = function(btn){
   });
 })();
 
+</script>
+
+<script>
+/* ── ABOUT PHOTO BANNER — B&W tile mosaic; hover peeks color; click/tap chips it away ── */
+(function(){
+  var card = document.getElementById('aboutPhotoBanner');
+  var grid = document.getElementById('abTileGrid');
+  var stage = card && card.querySelector('.ab-photo-stage');
+  var img = card && card.querySelector('.ab-photo-reveal');
+  if(!card || !grid || !stage || !img) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var cols = 12, rows = 7, total = cols*rows;
+
+  function buildTiles(){
+    var natW = img.naturalWidth, natH = img.naturalHeight;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if(!natW || !natH || !w || !h) return;
+    grid.innerHTML = '';
+
+    /* Replicate object-fit:cover + object-position:center 20% so each tile's
+       background slice lines up exactly with the color photo underneath. */
+    var scale = Math.max(w / natW, h / natH);
+    var renderedW = natW * scale, renderedH = natH * scale;
+    var offX = (w - renderedW) * 0.5;
+    var offY = (h - renderedH) * 0.20;
+    var tw = w / cols, th = h / rows;
+
+    var order = [];
+    for(var i=0;i<total;i++) order.push(i);
+    order.sort(function(){ return Math.random()-0.5; });
+    var rank = new Array(total);
+    order.forEach(function(tileIndex, i){ rank[tileIndex] = i; });
+
+    for(var r=0;r<rows;r++){
+      for(var c=0;c<cols;c++){
+        var idx = r*cols+c;
+        var tile = document.createElement('div');
+        tile.className = 'ab-tile';
+        tile.style.backgroundImage = "url('gibili.png')";
+        tile.style.backgroundSize = renderedW+'px '+renderedH+'px';
+        tile.style.backgroundPosition = (offX - c*tw)+'px '+(offY - r*th)+'px';
+        if(!reduce) tile.style.transitionDelay = (rank[idx] / total * 0.5).toFixed(2)+'s';
+        grid.appendChild(tile);
+      }
+    }
+  }
+
+  if(img.complete && img.naturalWidth){ buildTiles(); }
+  else { img.addEventListener('load', buildTiles, { once:true }); }
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildTiles, 200);
+  });
+
+  /* Click/tap fully chips the mosaic away, revealing the color photo underneath */
+  card.addEventListener('click', function(){ card.classList.toggle('revealed'); });
+
+  /* Hover peek — cursor punches a small hole in the B&W layer, showing color underneath */
+  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine && !reduce){
+    var raf = null, lastEvent = null;
+    function apply(){
+      raf = null;
+      var rect = card.getBoundingClientRect();
+      var px = (lastEvent.clientX - rect.left) / rect.width;
+      var py = (lastEvent.clientY - rect.top) / rect.height;
+      card.style.setProperty('--mx', (px*100).toFixed(1)+'%');
+      card.style.setProperty('--my', (py*100).toFixed(1)+'%');
+    }
+    card.addEventListener('pointerenter', function(){ card.classList.add('glowing'); });
+    card.addEventListener('pointermove', function(e){
+      lastEvent = e;
+      if(!raf) raf = requestAnimationFrame(apply);
+    });
+    card.addEventListener('pointerleave', function(){
+      card.classList.remove('glowing');
+      if(raf){ cancelAnimationFrame(raf); raf = null; }
+    });
+  }
+})();
 </script>
 
 <script>
