@@ -1,15 +1,7 @@
-import { TransitionLink } from '../../components/RouteTransition/TransitionLink';
+import './Spiti.css';
+import { TravelStoryPage } from './TravelStoryPage';
+import { spitiData } from './chapters/spiti.data';
 
 export default function SpitiRoute() {
-  return (
-    <div style={{ padding: '4rem 2rem' }}>
-      <h1>Into Spiti Valley</h1>
-      <p>Travel story page — content migration in progress.</p>
-      <p>
-        <TransitionLink to="/personal" themeKey="personal">
-          &larr; Back
-        </TransitionLink>
-      </p>
-    </div>
-  );
+  return <TravelStoryPage data={spitiData} />;
 }
