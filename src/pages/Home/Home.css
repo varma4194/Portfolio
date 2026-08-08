@@ -12,8 +12,8 @@
 }
 body.cg #cursor { width:16px; height:16px; background:rgba(255,107,53,0.35); }
 body.cg #cursor-ring { width:52px; height:52px; border-color:rgba(255,107,53,0.25); }
-body.cursor-none { cursor: none; }
-@media(max-width:768px){ #cursor, #cursor-ring { display:none; } body.cursor-none { cursor:default; } }
+body:has(.home-page) { cursor: none; }
+@media(max-width:768px){ #cursor, #cursor-ring { display:none; } body:has(.home-page) { cursor:default; } }
 
 /* ═══════════════ LOADER (Apple-style glass intro) ═══════════════ */
 #loader {

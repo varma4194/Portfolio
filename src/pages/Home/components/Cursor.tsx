@@ -5,7 +5,6 @@ export function Cursor() {
     const cur = document.getElementById('cursor');
     const ring = document.getElementById('cursor-ring');
     if (!cur || !ring) return;
-    document.body.classList.add('cursor-none');
     let mx = -100,
       my = -100,
       rx = -100,
@@ -44,7 +43,6 @@ export function Cursor() {
     const timer = window.setTimeout(attach, 100);
 
     return () => {
-      document.body.classList.remove('cursor-none');
       document.removeEventListener('mousemove', onMove);
       cancelAnimationFrame(raf);
       clearTimeout(timer);
