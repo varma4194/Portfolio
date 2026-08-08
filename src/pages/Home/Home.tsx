@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './Home.css';
+import { Seo } from '../../components/Seo';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { Cursor } from './components/Cursor';
 import { Loader } from './components/Loader';
@@ -103,6 +104,10 @@ export default function Home() {
 
   return (
     <div className="home-page">
+      <Seo
+        title="Ravi Varma Gottumukkala — Full Stack Engineer"
+        description="Full Stack Engineer at Equinix building global network provisioning systems. Java, Spring Boot, Kafka, React, AWS. 5+ years, 2x AWS Certified."
+      />
       <Cursor />
       {!entered && <Loader onEnter={handleEnter} />}
 

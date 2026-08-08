@@ -33,6 +33,8 @@ export interface Track {
 export interface TravelStoryData {
   themeKey: 'spiti' | 'ladakh';
   navEyebrow: string;
+  seoTitle: string;
+  seoDescription: string;
   hero: {
     eyebrow: string;
     titleHtml: string;

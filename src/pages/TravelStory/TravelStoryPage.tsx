@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Seo } from '../../components/Seo';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { TransitionLink } from '../../components/RouteTransition/TransitionLink';
 import { useRouteTransition } from '../../components/RouteTransition/RouteTransition';
@@ -19,6 +20,7 @@ export function TravelStoryPage({ data }: { data: TravelStoryData }) {
 
   return (
     <div className="travel-story-page">
+      <Seo title={data.seoTitle} description={data.seoDescription} />
       {data.ambientEffects && <div id="atmosphere" />}
       <div id="progress-bar" />
 

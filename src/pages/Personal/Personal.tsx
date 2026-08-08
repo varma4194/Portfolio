@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Personal.css';
+import { Seo } from '../../components/Seo';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { TransitionLink } from '../../components/RouteTransition/TransitionLink';
 import { useRouteTransition } from '../../components/RouteTransition/RouteTransition';
@@ -32,6 +33,10 @@ export default function Personal() {
 
   return (
     <div className="personal-page">
+      <Seo
+        title="Beyond Code — Ravi Varma Gottumukkala"
+        description="Mountains, motorbikes, and open roads. Trip stories from Ladakh and Spiti Valley — the other side of a full stack engineer."
+      />
       <div className="fw-nav">
         <div className="fw-nav-title">
           Ravi <span>Beyond Code</span>

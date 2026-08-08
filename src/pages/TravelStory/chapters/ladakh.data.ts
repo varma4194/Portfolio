@@ -6,6 +6,8 @@ const PP = '/assets/images/profile/';
 export const ladakhData: TravelStoryData = {
   themeKey: 'ladakh',
   navEyebrow: '🏔️ Ladakh · Trip Log · 2024',
+  seoTitle: 'Ladakh Trip Log — Ravi Varma Gottumukkala',
+  seoDescription: 'A 7-day, ~700km motorcycle trip through Ladakh: Khardung La at 5,602m, Nubra Valley sand dunes, the impossible blue of Pangong Tso, and Man Village.',
   hero: {
     eyebrow: 'Trip Log · Ladakh, India · 2024',
     titleHtml: '<span class="grad">Ladakh</span><br>The Route That<br>Changed Everything',

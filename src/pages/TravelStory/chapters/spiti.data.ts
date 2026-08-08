@@ -6,6 +6,8 @@ const PP = '/assets/images/profile/';
 export const spitiData: TravelStoryData = {
   themeKey: 'spiti',
   navEyebrow: '🏔️ Spiti Valley · Trip Log · 2024',
+  seoTitle: 'Spiti Valley Trip Log — Ravi Varma Gottumukkala',
+  seoDescription: 'An 8-day motorcycle trip through Spiti Valley: Delhi to Manali, a water crossing that drowned two bikes, Kunzum Pass at night, and the world\'s highest post office.',
   hero: {
     eyebrow: 'Trip Log · Spiti Valley, Himachal · 2024',
     titleHtml: '<span class="grad">Spiti</span><br>The Journey Itself<br>Is the Destination',
